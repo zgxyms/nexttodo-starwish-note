@@ -1,0 +1,87 @@
+.editor-tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.blocks{display:flex;flex-direction:column;gap:12px;padding:12px;border-style:solid;min-height:92px}.content-block{min-width:0;padding:8px;background:color-mix(in srgb,var(--nt-surface-container) 75%,transparent);border-radius:8px}.block-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px}.block-toolbar button{padding:4px 8px;min-height:34px}.block-toolbar button[aria-pressed=true]{background:var(--nt-primary);color:var(--nt-on-primary)}.block-toolbar select,.block-toolbar input{width:auto;padding:5px;max-width:122px;min-height:34px}.block-toolbar input[type=color]{width:36px;padding:3px}.block-toolbar input[type=number]{width:56px}.block-edit{display:flex;gap:6px;align-items:flex-start}.block-edit input[type=checkbox]{width:24px;min-width:24px;height:24px;margin:8px 0}.block-edit textarea{min-height:78px;background:transparent;resize:vertical;border:1px solid color-mix(in srgb,currentColor 35%,transparent);font:inherit}.block-image{display:block;max-width:100%;height:auto;object-fit:contain;margin:8px auto}.editor-options{margin-top:14px;padding:12px;border:1px solid var(--nt-outline-variant);border-radius:var(--nt-radius,12px)}.editor-options summary{font-weight:600;cursor:pointer;padding:4px}.style-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}.field{display:flex;flex-direction:column;gap:5px;font-size:.9rem}.field input[type=color]{height:42px;padding:4px}.field input[type=range]{padding:0}.field input[type=checkbox]{width:24px}.field select{padding:8px;width:100%;min-height:40px}.template-row{display:flex;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap}.template-row input,.template-row select{flex:1;min-width:140px;padding:8px}.hint{font-size:.8rem;color:var(--nt-text-variant)}.note{color:var(--nt-text)}@media(max-width:480px){.blocks{padding:6px}.block-toolbar{gap:3px}.style-fields{grid-template-columns:1fr 1fr}.template-row button{flex:1}.block-toolbar select{max-width:105px}}
+
+/* Note-local controls inherit the note's own colors instead of application chrome. */
+.note-surface{border-style:solid;padding:12px;min-height:180px;position:relative;isolation:isolate}
+.note-heading{display:flex;align-items:center;gap:4px}.note-heading #title{background:transparent;color:inherit;border:0;padding:6px 4px;font-weight:650;font-size:1.05em;min-width:0;flex:1}
+.note-surface button,.note-surface select,.note-surface input,.note-surface textarea{color:inherit;border-color:color-mix(in srgb,var(--note-border) 48%,transparent);background:transparent;border-radius:min(8px,var(--note-radius));font-family:inherit}
+.note-surface button:hover,.note-surface button:focus-visible{background:color-mix(in srgb,var(--note-ink) 12%,transparent)}.note-surface button[aria-pressed=true]{background:color-mix(in srgb,var(--note-ink) 18%,transparent)}
+.note-surface .note-icon{border:0;padding:4px;width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:500;flex:none}
+.note-popover{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;border-bottom:1px solid color-mix(in srgb,var(--note-border) 35%,transparent);padding:4px 0}.note-popover button{padding:5px 10px;min-height:32px}
+.note-surface .blocks{padding:4px 0;min-height:120px;border:0;gap:5px;display:flex;flex-direction:column}
+.note-surface .content-block{background:transparent;border-bottom:1px solid color-mix(in srgb,var(--note-border) 42%,transparent);border-radius:0;padding:3px 0 6px}
+.block-heading{display:flex;justify-content:flex-end;align-items:center;gap:3px;min-height:24px}.block-heading .note-icon{width:28px;min-height:28px;font-size:18px}
+.note-surface .block-toolbar{padding:5px;border:1px solid color-mix(in srgb,var(--note-border) 45%,transparent);border-radius:min(8px,var(--note-radius));gap:4px}
+.note-surface .block-toolbar button{font-size:.85em;min-height:32px;padding:4px 7px}.note-surface .block-toolbar select,.note-surface .block-toolbar input{font-size:.85em}.note-surface select option{color:var(--note-ink);background:var(--note-bg)}
+.note-surface .block-edit{gap:6px}.note-surface .block-edit textarea{display:block;min-height:32px;resize:vertical;padding:3px 5px;border:0;outline:none;line-height:1.5;color:inherit;background:transparent}.note-surface textarea:focus{outline:1px solid color-mix(in srgb,var(--note-ink) 30%,transparent)}
+.segments{flex:1;min-width:0}.note-surface .inline-picture{padding:4px 0;text-align:center}.inline-picture img:not([src]){display:none}.picture-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:.8em}.picture-tools input[type=range]{width:44%;min-width:72px;padding:0}.picture-tools input:not([type=range]){width:auto;flex:1;min-width:72px;padding:4px}.picture-tools button{min-height:28px;padding:3px 5px}.note-surface input[type=checkbox],.note-surface input[type=range]{accent-color:var(--note-ink)}
+.empty-editor{min-height:30px;flex:1;opacity:.55;padding:5px;cursor:text;font-size:.9em}.archive-panel{border-top:1px solid color-mix(in srgb,var(--note-border) 45%,transparent);padding-top:7px}.archive-item{padding:6px;border-bottom:1px solid color-mix(in srgb,var(--note-border) 40%,transparent)}.archive-item summary{cursor:pointer;white-space:normal;overflow-wrap:anywhere}.archive-item button{min-height:30px;padding:4px 8px}.archive-item p{overflow-wrap:anywhere}.note-surface input::placeholder,.note-surface textarea::placeholder{color:currentColor;opacity:.5}
+@media(max-width:480px){.note-surface{padding:8px}.note-surface .block-toolbar select{max-width:110px}}
+
+/* Subtle scrollbar in note-local scrollable text and menus. */
+.note-surface,.note-surface *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--note-ink) 22%,transparent) transparent}
+.note-surface :hover{scrollbar-color:color-mix(in srgb,var(--note-ink) 52%,transparent) transparent}
+.note-surface *::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+.note-surface *::-webkit-scrollbar-track{background:transparent}
+.note-surface *::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--note-ink) 22%,transparent);border:2px solid transparent;background-clip:padding-box;border-radius:8px}
+.note-surface *::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--note-ink) 65%,transparent);background-clip:padding-box}
+.note-surface *::-webkit-scrollbar-button{display:none}
+.note small{color:inherit;opacity:.75}.swatch[aria-pressed=true]{outline:2px solid var(--nt-primary);outline-offset:2px}
+
+/* Device-local grid and block sizes: never sent to the sync model. */
+main{max-width:none}#edit{max-width:850px;margin:auto}
+.list-tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.list-tools button[aria-pressed=true]{background:var(--nt-primary);color:var(--nt-on-primary)}
+.grid-settings{display:flex;gap:12px;flex-wrap:wrap;border:1px solid var(--nt-outline-variant);padding:10px;border-radius:10px;margin-bottom:12px}
+.grid-settings label{display:flex;align-items:center;gap:6px;font-size:.85rem}.grid-settings input{width:110px;padding:0}.grid-settings select{font:inherit;padding:5px;background:var(--nt-surface-container);color:var(--nt-text);border:1px solid var(--nt-outline-variant);border-radius:6px}
+#list{grid-template-columns:repeat(var(--grid-columns,1),minmax(160px,1fr));gap:var(--grid-gap,12px);overflow-x:auto;align-items:start;padding:3px 2px 10px}
+#list .note{height:var(--grid-height,160px);min-height:0;position:relative;cursor:pointer;touch-action:auto;user-select:none}
+.card-heading{display:flex;align-items:center;gap:4px;width:100%;flex-wrap:wrap}.card-heading strong{flex:1;min-width:50px}.card-action{background:transparent;color:inherit;font-size:.72em;padding:3px 5px;min-height:24px;opacity:.8;border:1px solid color-mix(in srgb,currentColor 25%,transparent)}.card-action:hover{opacity:1}
+.note-surface .content-block{display:flex;flex-direction:column;min-height:52px;max-height:2400px;position:relative;padding-bottom:0;overflow:hidden;border-bottom:0}
+.block-heading{flex:none;touch-action:none;user-select:none}.block-grip{margin-right:auto;padding:0 6px;opacity:.65;cursor:grab;font-size:18px;touch-action:none}
+.block-body{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain}
+.note-surface .block-edit textarea{resize:none}.block-resize{height:10px;flex:none;position:relative;cursor:ns-resize;touch-action:none;outline-offset:-2px}
+.block-resize:after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:color-mix(in srgb,var(--note-border) 48%,transparent)}
+.block-resize:hover:after,.block-resize:focus:after{height:2px;background:var(--note-ink)}
+.dragging{opacity:.55;cursor:grabbing!important}.drop-before{outline:2px solid var(--nt-primary);outline-offset:-2px;box-shadow:inset 0 3px var(--nt-primary)!important}.drop-after{outline:2px solid var(--nt-primary);outline-offset:-2px;box-shadow:inset 0 -3px var(--nt-primary)!important}
+
+/* Phone-width devices can fit three genuine columns without horizontal scrolling. */
+#list[data-compact="true"]{grid-template-columns:repeat(var(--grid-columns,1),minmax(0,1fr));overflow-x:hidden}
+#list[data-dense="true"] .note{min-width:0;width:100%;padding:7px;border-left-width:1px}
+#list[data-dense="true"] .card-heading{gap:3px}
+#list[data-dense="true"] .card-heading strong{flex:1 0 100%;min-width:0;max-width:100%;font-size:.85rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#list[data-dense="true"] .card-action{font-size:.68rem;padding:2px 4px;min-height:23px;white-space:nowrap}
+#list[data-dense="true"] .note p{font-size:.78rem;margin-top:6px;-webkit-line-clamp:3}
+#list[data-dense="true"] .note small{font-size:.66rem;max-width:100%;overflow-wrap:anywhere}
+#list .note,.block-grip{-webkit-touch-callout:none}
+
+.list-tools select,.note-tag-field select{font:inherit;padding:7px;color:var(--nt-text);background:var(--nt-surface-container);border:1px solid var(--nt-outline-variant);border-radius:8px}.filters label,.note-tag-field{display:flex;align-items:center;gap:6px;font-size:.9rem}.filters{justify-content:space-between}.filters select{min-width:90px}.tags-list{display:flex;flex-direction:column;gap:5px;width:100%}.tag-row{display:flex;gap:8px;align-items:center}.tag-row button{padding:5px 8px;min-height:30px}.tag-chip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:.76em;border-radius:6px;padding:2px 5px;border-left:4px solid var(--tag-color);background:color-mix(in srgb,var(--tag-color) 18%,transparent);color:inherit}.tag-row .tag-chip{flex:1;font-size:.9em}.card-foot{display:flex;width:100%;align-items:center;gap:4px;margin-top:auto;flex-wrap:wrap;justify-content:space-between}.card-foot small{padding-top:0}.selection-panel{position:sticky;top:0;z-index:5;background:var(--nt-surface);border:1px solid var(--nt-outline-variant);border-radius:12px;padding:8px;margin:8px 0}.selection-panel button{padding:6px 8px;min-height:32px;font-size:.85em}.selected-note{outline:2px solid var(--nt-primary);outline-offset:-3px}.selection-mark{font-size:1.25em;color:inherit}.note-tag-field{margin:10px 0}.note-info{font-size:.76rem;color:var(--nt-text-variant);margin:8px 0;overflow-wrap:anywhere}.note-surface nt-markdown{display:block;color:inherit;max-width:100%;overflow-wrap:anywhere}.note-surface .block-body nt-markdown{padding:4px 6px}.note-surface .block-grip{cursor:grab}.grid-settings #tag-name{width:170px}.grid-settings #tag-color{width:42px;height:34px}.list-tools button[aria-pressed=true]{background:var(--nt-primary);color:var(--nt-on-primary)}
+
+
+/* Keep all four navigation entries on a single row at every viewport width.
+   An extremely narrow pane scrolls horizontally rather than wrapping. */
+#home-nav{display:flex;flex-wrap:nowrap;align-items:center;gap:clamp(3px,1.3vw,8px);width:100%;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 0;margin-bottom:12px}
+#home-nav::-webkit-scrollbar{display:none}
+#home-nav>button{flex:0 0 auto;white-space:nowrap;font-size:clamp(.75rem,3.35vw,1rem);padding:8px clamp(5px,1.4vw,14px);min-height:40px;line-height:1.25}
+#home-nav>.windows-setup-toggle{margin-left:auto}
+#home-nav>.windows-setup-toggle[aria-expanded=true]{background:var(--nt-primary);color:var(--nt-on-primary)}
+.search-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
+.search-row #search{flex:1 1 0;min-width:0;width:auto}
+.search-row #new{flex:0 0 auto;white-space:nowrap}
+@media(max-width:480px){
+  #home-nav{gap:clamp(3px,1vw,6px)}
+  #home-nav>button{padding-inline:clamp(5px,1.6vw,9px)}
+  .search-row #new{padding-inline:10px}
+}
+
+
+/* The create form is revealed only by the "new tag" choice in the note selector. */
+.note-tag-field{max-width:100%;min-width:0}
+.note-tag-field #note-tag{max-width:calc(100% - 42px);min-width:0}
+.note-tag-create{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid var(--nt-outline-variant);border-radius:var(--nt-radius-small,10px);margin:0 0 10px}
+.note-tag-create label{display:flex;align-items:center;gap:6px;min-width:0;font-size:.9rem;white-space:nowrap}
+.note-tag-create .note-tag-name{flex:1 1 180px}
+.note-tag-create #note-tag-name{flex:1 1 0;min-width:0;width:auto;padding:8px}
+.note-tag-create #note-tag-color{width:42px;height:38px;padding:3px}
+.note-tag-actions{display:flex;gap:6px;flex-wrap:wrap}
+.note-tag-actions button{min-height:36px;padding:6px 9px;font-size:.9rem}
+.note-tag-create #note-tag-error{flex:1 0 100%;margin:0;color:var(--nt-error)}

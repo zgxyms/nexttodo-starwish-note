@@ -1,0 +1,254 @@
+{
+  "name": {
+    "zh": "星愿便签",
+    "en": "Starwish Note"
+  },
+  "description": {
+    "zh": "跨设备便签，配合 Windows 助手独立显示在桌面。",
+    "en": "Notes across devices, with an optional Windows desktop companion."
+  },
+  "author": {
+    "name": "Starwish Note project"
+  },
+  "version": "0.2.1",
+  "api": "1.9",
+  "categories": [
+    "tool"
+  ],
+  "icon": "icon.svg",
+  "screens": [
+    "computer",
+    "phone"
+  ],
+  "pages": [
+    {
+      "id": "main",
+      "title": {
+        "zh": "星愿便签",
+        "en": "Starwish Note"
+      },
+      "icon": "icon.svg",
+      "file": "main.html"
+    }
+  ],
+  "background": "background.html",
+  "agent": {
+    "about": {
+      "zh": "桌面便签的数据读取与保存，供授权的 Windows 助手使用。",
+      "en": "Read and save notes from the authorized desktop companion."
+    },
+    "actions": [
+      {
+        "id": "notes_pull",
+        "description": {
+          "zh": "读取一页便签及删除标记。",
+          "en": "Read a page of notes, including tombstones."
+        },
+        "changes": false,
+        "params": {
+          "type": "object",
+          "properties": {
+            "after": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "note_put",
+        "description": {
+          "zh": "使用原始版本号保存便签，检测编辑冲突。",
+          "en": "Save a note using its base revision, detecting edit conflicts."
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "note",
+            "expected_user",
+            "expected_plugin"
+          ],
+          "properties": {
+            "expected_user": {
+              "type": "string"
+            },
+            "expected_plugin": {
+              "type": "string"
+            },
+            "base_rev": {
+              "type": "string"
+            },
+            "note": {
+              "type": "object",
+              "required": [
+                "id",
+                "rev",
+                "title",
+                "body",
+                "color",
+                "deleted",
+                "updated_at"
+              ],
+              "properties": {
+                "v": {
+                  "type": "integer"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "rev": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "body": {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                "color": {
+                  "type": "string",
+                  "enum": [
+                    "yellow",
+                    "green",
+                    "blue",
+                    "pink",
+                    "purple",
+                    "gray"
+                  ]
+                },
+                "deleted": {
+                  "type": "boolean"
+                },
+                "updated_at": {
+                  "type": "number"
+                },
+                "blocks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  },
+                  "maxItems": 80
+                },
+                "style": {
+                  "type": "object"
+                },
+                "reminder": {
+                  "type": "number"
+                },
+                "archived": {
+                  "type": "boolean"
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
+                "sort_order": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "image_put",
+        "description": {
+          "zh": "Save image chunk",
+          "en": "Save image chunk"
+        },
+        "changes": true,
+        "params": {
+          "type": "object",
+          "properties": {
+            "expected_user": {
+              "type": "string"
+            },
+            "expected_plugin": {
+              "type": "string"
+            },
+            "chunk": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "expected_user",
+            "expected_plugin",
+            "chunk"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "image_get",
+        "description": {
+          "zh": "Read image chunks",
+          "en": "Read image chunks"
+        },
+        "changes": false,
+        "params": {
+          "type": "object",
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "start": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "asset"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "templates_pull",
+        "description": {
+          "zh": "Read style templates",
+          "en": "Read style templates"
+        },
+        "changes": false,
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "template_put",
+        "description": {
+          "zh": "Save style template",
+          "en": "Save style template"
+        },
+        "changes": true,
+        "params": {
+          "type": "object",
+          "properties": {
+            "expected_user": {
+              "type": "string"
+            },
+            "expected_plugin": {
+              "type": "string"
+            },
+            "entry": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "expected_user",
+            "expected_plugin",
+            "entry"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "permissions": [
+    "notify"
+  ]
+}

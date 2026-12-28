@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const Sticky=require('../plugin/src/model-v5.js');
+class Element{constructor(tag,id=''){this.tagName=tag;this.id=id;this.children=[];this.hidden=false;this.value='';this.style={setProperty:(k,v)=>this.style[k]=v};this.attrs={};this.dataset={};this.classList={add(){},remove(){}};this.listeners={};this.selectionStart=0;this.scrollHeight=32;}append(...c){this.children.push(...c);}replaceChildren(...c){this.children=c;}setAttribute(k,v){this.attrs[k]=v;}setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b;}focus(){if(this.onfocus)this.onfocus();}scrollIntoView(){}getBoundingClientRect(){return {height:Number.parseFloat(this.style.height)||76,top:0,left:0,width:200};}setPointerCapture(){}addEventListener(event,fn){this.listeners[event]=fn;}closest(){return this;}}
+const ids=[...fs.readFileSync(require('node:path').join(__dirname,'../plugin/src/page-v5.html'),'utf8').matchAll(/id="([^"]+)"/g)].map(x=>x[1]);
+const map=Object.fromEntries(ids.map(x=>[x,new Element('div',x)]));
+const walk=(e,id)=>e.id===id?e:e.children.map(x=>walk(x,id)).find(Boolean);
+const document={getElementById:id=>map[id]||Object.values(map).map(e=>walk(e,id)).find(Boolean),createElement:t=>new Element(t)};
+const local=new Map(),storage=new Map();const state={folders:[],tasks:[]},nt={context:{plugin:'file/test',user:'test',can:{}},data:async()=>structuredClone(state),id:Sticky.newId,device:{storage:{get:async k=>local.get(k),set:async(k,v)=>local.set(k,structuredClone(v))}},storage:{keys:async()=>[...storage.keys()],get:async k=>storage.get(k),set:async(k,v)=>storage.set(k,structuredClone(v))},files:{open:async()=>[{type:'image/jpeg',size:4}]},apply:async ops=>{for(const o of ops){if(o.op==='folder.create')state.folders.push({id:o.id,name:o.name,plugin:{id:'file/test',access:'hidden'}});if(o.op==='task.create')state.tasks.push({...o});if(o.op==='task.update')Object.assign(state.tasks.find(t=>t.id===o.id),o);}},ui:{toast:async()=>{},confirm:async()=>true},on:()=>{}};
+const ctx=vm.createContext({Sticky,document,nt,console,Date,TextEncoder,URL,setTimeout,clearTimeout,screen:{width:1920}});
+vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../plugin/src/ui-v5.js'),'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx),find=(e,text)=>e.children.find(c=>c.textContent===text)||e.children.map(c=>find(c,text)).find(Boolean);
+(async()=>{
+ const tick=ms=>new Promise(r=>setTimeout(r,ms));
+ await tick(20);assert.equal(run('gridLayout.max'),10);
+ map.new.onclick();await tick(20);assert.equal(run('current.title'),'');assert.equal(run('baseRev'),null);
+ const b=run('current.blocks[0]');const input=document.getElementById('seg-'+b.id+'-0');input.value='First line';input.selectionStart=input.selectionEnd=10;input.oninput();await tick(1350);
+ assert.ok(run('baseRev'));assert.equal((await run('db.list()'))[0].body,'First line');
+ input.value='Second line';input.oninput();map.undo.onclick();assert.equal(run('current.blocks[0].text'),'First line');
+ const i=document.getElementById('seg-'+run('current.blocks[0].id')+'-0');i.selectionStart=0;i.selectionEnd=5;i.onfocus();run('applyMarkdown(current.blocks[0],"bold")');assert.equal(run('current.blocks[0].text'),'**First** line');map['markdown-preview'].onclick();assert.equal(run('previewMode'),true);map['markdown-preview'].onclick();map.undo.onclick();assert.equal(run('current.blocks[0].text'),'First line');await map.back.onclick();assert.equal(run('current'),null);
+ await run("db.put(Sticky.newNote('Another','text'),null)");await run('refresh()');assert.equal(map.list.children.length,2);
+ const before=map.list.children.map(x=>x.dataset.noteId);const card=map.list.children[0];const ptr={button:0,pointerId:1,clientX:10,clientY:10,target:{closest:()=>null}};card.onpointerdown(ptr);await tick(470);assert.equal(run('selecting'),true);assert.equal(run('selected.size'),1);assert.deepEqual(map.list.children.map(x=>x.dataset.noteId),before);
+ await tick(510);map.list.children[1].onclick();assert.equal(run('selected.size'),2);
+ await map['batch-trash'].onclick();assert.equal(map.list.children.length,0);map['trash-view'].onclick();assert.equal(map.list.children.length,2);map['select-toggle'].onclick();map['select-all'].onclick();await map['batch-restore'].onclick();assert.equal(map.list.children.length,0);
+ map['active-view'].onclick();assert.equal(map.list.children.length,2);
+ map['tag-name'].value='Research';map['tag-color'].value='#8175D0';await map['tag-save'].onclick();assert.equal(run('tags.length'),1);
+ map['select-toggle'].onclick();map['select-all'].onclick();map['batch-tag'].value=run('tags[0].id');await map['batch-tag-apply'].onclick();assert.equal((await run('db.list()')).filter(n=>n.tag_id).length,2);
+ map['sort-mode'].value='created';map['sort-mode'].onchange();assert.equal(local.get('starwish-sort'),'created');assert.equal(run('current'),null);
+ // The editor's own label dropdown can create and apply a new label.
+ run('open(all[0])');await tick(20);const editing=run('current.id'),originalTag=run('current.tag_id');
+ assert.equal(map['note-tag'].children.at(-1).value,'__new__');
+ map['note-tag'].value='__new__';map['note-tag'].onchange();assert.equal(map['note-tag-create'].hidden,false);assert.equal(map['note-tag'].value,originalTag);
+ map['note-tag-save'].onclick();assert.equal(map['note-tag-error'].hidden,false);
+ map['note-tag-name'].value='Research';map['note-tag-color'].value='#749BEA';await map['note-tag-save'].onclick();
+ assert.equal(map['note-tag-create'].hidden,false);assert.equal(map['note-tag-error'].hidden,false);assert.equal(run('current.tag_id'),originalTag);
+ map['note-tag-name'].value='Reading';map['note-tag-color'].value='#C18DDB';await map['note-tag-save'].onclick();
+ const createdTag=run('current.tag_id');assert.notEqual(createdTag,originalTag);assert.equal(map['note-tag'].value,createdTag);assert.equal(map['note-tag-create'].hidden,true);assert.equal(run('tags.find(t=>t.id===current.tag_id).name'),'Reading');assert.equal(run('tags.find(t=>t.id===current.tag_id).color'),'#C18DDB');
+ map['note-tag'].value='__new__';map['note-tag'].onchange();map['note-tag-name'].value='Discard';map['note-tag-cancel'].onclick();assert.equal(map['note-tag-create'].hidden,true);assert.equal(run('current.tag_id'),createdTag);
+ await map.back.onclick();assert.equal((await run('db.list()')).find(n=>n.id===editing).tag_id,createdTag);assert.equal((await run('db.tags()')).length,2);
+ const row=(await run('db.list()')).find(n=>n.id===editing);await run('db.batch(all.filter(n=>n.id==='+JSON.stringify(editing)+'),{trashed:true})');await run('refresh()');run('open(all.find(n=>n.trashed))');
+ assert.equal(map['note-tag'].disabled,true);assert.equal(map['note-tag'].children.some(o=>o.value==='__new__'),false);assert.equal(map['note-tag-create'].hidden,true);
+ await map.back.onclick();
+ console.log('PASS: V5 UI autosave, Markdown, undo, long-press selection, batch management, fixed sort, inline label create/apply/cancel/duplicate validation/trash restrictions');
+})().catch(e=>{console.error(e);process.exitCode=1;});

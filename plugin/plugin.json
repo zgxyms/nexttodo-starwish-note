@@ -1,0 +1,308 @@
+{
+  "name": {
+    "zh": "星愿便签",
+    "en": "Starwish Note"
+  },
+  "description": {
+    "zh": "Windows 桌面便签需安装内置 EXE 助手。支持跨端同步、混合编辑、自定义外观、标签、归档、回收站及布局。",
+    "en": "Windows desktop notes require the bundled EXE companion. Cross-device notes, mixed editing, themes, labels, archive, trash and layouts."
+  },
+  "author": {
+    "name": "Starwish Note project"
+  },
+  "version": "1.0.0",
+  "api": "1.9",
+  "categories": [
+    "tool"
+  ],
+  "icon": "icon.svg",
+  "screens": [
+    "computer",
+    "phone"
+  ],
+  "pages": [
+    {
+      "id": "main",
+      "title": {
+        "zh": "星愿便签",
+        "en": "Starwish Note"
+      },
+      "icon": "icon.svg",
+      "file": "main.html"
+    }
+  ],
+  "background": "background.html",
+  "agent": {
+    "about": {
+      "zh": "桌面便签的数据读取与保存，供授权的 Windows 助手使用。",
+      "en": "Read and save notes from the authorized desktop companion."
+    },
+    "actions": [
+      {
+        "id": "notes_pull",
+        "description": {
+          "zh": "读取一页便签及删除标记。",
+          "en": "Read a page of notes, including tombstones."
+        },
+        "changes": false,
+        "params": {
+          "type": "object",
+          "properties": {
+            "after": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "note_put",
+        "description": {
+          "zh": "使用原始版本号保存便签，检测编辑冲突。",
+          "en": "Save a note using its base revision, detecting edit conflicts."
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "note",
+            "expected_user",
+            "expected_plugin"
+          ],
+          "properties": {
+            "expected_user": {
+              "type": "string"
+            },
+            "expected_plugin": {
+              "type": "string"
+            },
+            "base_rev": {
+              "type": "string"
+            },
+            "note": {
+              "type": "object",
+              "required": [
+                "id",
+                "rev",
+                "title",
+                "body",
+                "color",
+                "deleted",
+                "updated_at"
+              ],
+              "properties": {
+                "v": {
+                  "type": "integer"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "rev": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "body": {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                "color": {
+                  "type": "string",
+                  "enum": [
+                    "yellow",
+                    "green",
+                    "blue",
+                    "pink",
+                    "purple",
+                    "gray"
+                  ]
+                },
+                "deleted": {
+                  "type": "boolean"
+                },
+                "updated_at": {
+                  "type": "number"
+                },
+                "blocks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  },
+                  "maxItems": 80
+                },
+                "style": {
+                  "type": "object"
+                },
+                "reminder": {
+                  "type": "number"
+                },
+                "archived": {
+                  "type": "boolean"
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
+                "sort_order": {
+                  "type": "integer"
+                },
+                "created_at": {
+                  "type": "number"
+                },
+                "trashed": {
+                  "type": "boolean"
+                },
+                "trashed_at": {
+                  "type": "number"
+                },
+                "tag_id": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "image_put",
+        "description": {
+          "zh": "Save image chunk",
+          "en": "Save image chunk"
+        },
+        "changes": true,
+        "params": {
+          "type": "object",
+          "properties": {
+            "expected_user": {
+              "type": "string"
+            },
+            "expected_plugin": {
+              "type": "string"
+            },
+            "chunk": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "expected_user",
+            "expected_plugin",
+            "chunk"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "image_get",
+        "description": {
+          "zh": "Read image chunks",
+          "en": "Read image chunks"
+        },
+        "changes": false,
+        "params": {
+          "type": "object",
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "start": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "asset"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "templates_pull",
+        "description": {
+          "zh": "Read style templates",
+          "en": "Read style templates"
+        },
+        "changes": false,
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "template_put",
+        "description": {
+          "zh": "Save style template",
+          "en": "Save style template"
+        },
+        "changes": true,
+        "params": {
+          "type": "object",
+          "properties": {
+            "expected_user": {
+              "type": "string"
+            },
+            "expected_plugin": {
+              "type": "string"
+            },
+            "entry": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "expected_user",
+            "expected_plugin",
+            "entry"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "tags_pull",
+        "description": {
+          "zh": "读取标签",
+          "en": "Read tags"
+        },
+        "changes": false,
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "tag_put",
+        "description": {
+          "zh": "保存标签",
+          "en": "Save tag"
+        },
+        "changes": true,
+        "params": {
+          "type": "object",
+          "properties": {
+            "expected_user": {
+              "type": "string"
+            },
+            "expected_plugin": {
+              "type": "string"
+            },
+            "entry": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "expected_user",
+            "expected_plugin",
+            "entry"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "permissions": [
+    "notify"
+  ]
+}

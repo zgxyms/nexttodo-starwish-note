@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict');
+const S=require('../plugin/src/model-v3.js');
+const V2=require('../plugin/src/model-v2.js');
+const storage=new Map(),data={folders:[],tasks:[]};
+const nt={context:{user:'test',plugin:'file/starwish-note'},id:S.newId,data:async()=>structuredClone(data),storage:{keys:async()=>[...storage.keys()],get:async k=>storage.get(k),set:async(k,v)=>storage.set(k,structuredClone(v))},apply:async ops=>{for(const o of ops){if(o.op==='folder.create')data.folders.push({id:o.id,name:o.name,plugin:{id:'file/starwish-note',access:'hidden'}});else if(o.op==='task.create')data.tasks.push({...o});else Object.assign(data.tasks.find(t=>t.id===o.id),o);}}};
+(async()=>{
+ const defaults=S.newNote();assert.equal(defaults.color,'blue');assert.equal(defaults.style.background,'#202D59');assert.equal(defaults.style.text_color,'#EDF2FF');assert.equal(defaults.style.border_color,'#7285B5');assert.equal(S.style(null,'purple').background,'#3F2D65');
+ const db=S.model(nt);const unrelatedFolder=S.newId(),unrelated=S.newNote('Old plugin data','Do not import');
+ data.folders.push({id:unrelatedFolder,name:'StickyNotes 数据',plugin:{id:'file/sticky-notes',access:'hidden'}});
+ data.tasks.push({id:S.newId(),folder_id:unrelatedFolder,title:unrelated.title,description:JSON.stringify(unrelated)});
+ assert.equal((await db.list()).length,0);
+ const old=V2.newNote('Old','before','green');const asset=S.newId(),id=S.newId();
+ old.blocks.push(V2.block({id,kind:'image',asset,width:55,text:'caption'}));await db.put(old,null);
+ const stored=(await db.list())[0];assert.equal(stored.v,2);assert.equal(stored.blocks[1].asset,asset);
+ const n=S.upgrade(stored);assert.equal(n.v,3);assert.equal(n.rev,old.rev);assert.equal(n.blocks[1].kind,'text');assert.equal(n.blocks[1].id,id);assert.deepEqual(n.blocks[1].images[0],{id,asset,at:0,width:55,caption:'caption'});
+ const b=S.makeBlock('text','ABCD');S.insertPicture(b,0,2,asset);S.insertPicture(b,1,0,S.newId());
+ assert.equal(b.images[0].at,2);assert.equal(b.images[1].at,2);assert.equal(S.plain([b]),'AB[图片][图片]CD');
+ S.editSegment(b,0,'AXYB');assert.deepEqual(b.images.map(p=>p.at),[4,4]);S.editSegment(b,1,'middle');assert.deepEqual(b.images.map(p=>p.at),[4,10]);S.editSegment(b,2,'end');assert.equal(b.text,'AXYBmiddleend');assert.equal(S.plain([b]),'AXYB[图片]middle[图片]end');
+ b.kind='check';b.checked=true;assert.equal(S.normalize({...n,blocks:[b]}).blocks[0].kind,'check');b.kind='text';b.checked=false;b.archived=true;
+ n.blocks.push(b);n.rev=S.newId();assert.equal((await db.put(n,old.rev)).status,'ok');const round=(await db.list())[0];assert.equal(round.blocks[2].archived,true);assert.equal(round.blocks[2].images.length,2);assert(!round.body.includes('AXYB'));assert(S.plain(round.blocks,true).includes('AXYB'));
+ await assert.rejects(db.put({...old,rev:S.newId()},round.rev),/新版格式/);
+ const restored=structuredClone(round);restored.blocks[2].archived=false;restored.rev=S.newId();await db.put(restored,round.rev);assert((await db.list())[0].body.includes('AXYB'));
+ const bad=structuredClone(restored);bad.blocks[2].images[0].at=1000;assert.throws(()=>S.normalize(bad));
+ console.log('PASS: starry defaults and separate plugin data; V2 read-preservation and V3 migration; exact picture anchoring, same-offset order, edit shifts, type conversion, archive/restore, old-write guard, validation');
+})().catch(e=>{console.error(e);process.exitCode=1;});

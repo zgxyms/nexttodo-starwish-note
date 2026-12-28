@@ -1,0 +1,13 @@
+/dist/
+/releases/
+/repo-materials/
+/github-publish/
+__pycache__/
+*.db
+*.db-shm
+*.db-wal
+*.result
+*.error
+/tests/contract-*.json
+/tests/installer-test-*/
+/tests/preview-*.png

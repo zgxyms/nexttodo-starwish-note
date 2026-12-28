@@ -1,0 +1,38 @@
+import base64, json, re, zipfile
+from pathlib import Path
+
+dist = Path(__file__).resolve().parents[1] / 'dist'
+with zipfile.ZipFile(dist / 'plugin.zip') as z:
+    assert z.testzip() is None
+    manifest = json.loads(z.read('plugin.json'))
+    assert manifest['version'] == '1.0.0'
+    assert manifest['name']['en'] == 'Starwish Note' and manifest['name']['zh'] == '\u661f\u613f\u4fbf\u7b7e'
+    assert re.sub(r' +','-',manifest['name']['en'].strip().lower()) == 'starwish-note'
+    assert 'fill-rule="evenodd"' in z.read('icon.svg').decode('utf8')
+    zh = z.read('README.md').decode('utf8')
+    en = z.read('README.en.md').decode('utf8')
+    assert '额外安装 EXE 桌面助手' in zh.splitlines()[2]
+    assert 'additional EXE desktop companion' in en.splitlines()[2]
+    assert 'V1.0.0' in zh and 'V1.0.0' in en
+    assert manifest['description']['zh'].startswith('Windows 桌面便签需安装内置 EXE')
+    html = z.read('main.html').decode('utf8')
+    assert '#202D59' in html and '#3F2D65' in html and 'StarwishNoteSetup.exe' in html
+    assert 'starwish-grid' in html and 'starwish-block:' in html and '归档便签' in html
+    assert 'trash-view' in html and 'batch-purge' in html and 'sort-mode' in html and 'tag-filter' in html
+    assert 'data-compact="true"' in html and 'minmax(0,1fr)' in html
+    nav = re.search(r'<nav id="home-nav".*?</nav>',html,re.S).group(0)
+    assert re.findall(r'<button id="([^"]+)"',nav)==['active-view','archive-view','trash-view','manage-toggle']
+    assert '<h1>星愿便签</h1>' not in html
+    assert re.search(r'#home-nav\{[^}]*flex-wrap:nowrap',html)
+    assert re.search(r'#home-nav>button\{[^}]*white-space:nowrap',html)
+    assert '<section id="windows-setup-panel" class="installer-panel" hidden>' in html
+    assert 'navRow.append(toggle)' in html and 'margin-left:auto' in html
+    assert re.search(r'<div class="search-row"><input id="search".*?<button id="new"',html,re.S)
+    assert 'id="note-tag-create"' in html and "['__new__','＋ 新建标签']" in html
+    assert 'current.tag_id=t.id;changed();closeNoteTagForm()' in html
+    match = re.search(r'const SETUP_BASE64 = "([A-Za-z0-9+/=]+)";', html)
+    assert match, 'Installer missing from packaged page'
+    assert base64.b64decode(match.group(1), validate=True) == (dist / 'StarwishNoteSetup.exe').read_bytes()
+    assert sum(f.file_size for f in z.infolist()) < 20_000_000
+    assert 'SETUP_BASE64' not in z.read('background.html').decode('utf8')
+print('PASS: ZIP integrity, exact embedded installer, manifest, size limit')
