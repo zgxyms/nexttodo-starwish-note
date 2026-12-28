@@ -8,7 +8,9 @@ Starwish Note is a starry-night-themed note plugin for daily notes, to-do lists,
 
 ![Windows desktop notes](assets/screenshots/windows-desktop.webp)
 
-## Features
+## How to use
+
+Install and enable Starwish Note under NextTodo Settings → Plugins, open its page, and choose New to create a note.
 
 ### Windows desktop notes
 
@@ -53,13 +55,25 @@ Starwish Note is a starry-night-themed note plugin for daily notes, to-do lists,
 - Desktop positions, window sizes and device-specific layouts remain local.
 - Export or merge-import a JSON backup and check storage usage inside NextTodo.
 
-## Install the Windows desktop companion
+### Install the Windows desktop companion
 
 1. Install and enable Starwish Note in NextTodo.
 2. Choose **Enable Windows** at the top of the plugin page.
 3. Save and open the bundled StarwishNoteSetup.exe installer.
 4. Choose the installation directory and startup preference.
-5. Authorize the official CLI and keep NextTodo running to use desktop-note synchronization.
+5. Install the official NextTodo CLI using the desktop App settings, and authorize it with read/write access through Agent setup.
+6. In the companion connection settings, select the actual nexttodo.exe path and plugin ID. Community installation uses zgxyms/nexttodo-starwish-note; file installation uses file/starwish-note. Keep NextTodo running, save and connect, and confirm the account binding.
+
+See the [repository's Windows sync guide](https://github.com/zgxyms/nexttodo-starwish-note#桌面同步教程) for detailed steps.
+
+## Permissions
+
+- Notifications (notify): used only to deliver note reminders on supported devices. The plugin manages its own note data.
+- The optional Windows companion calls the authorized official NextTodo CLI; no API token needs to be entered into the companion.
+
+## FAQ
+
+**Are community and file installations the same?** They have separate plugin IDs and data. Export a JSON backup from the original plugin and import it into the community version when migrating. Keep the original data until the migration is verified; the desktop companion does not automatically change a bound account or plugin. Update older companions with the bundled installer before using the community ID.
 
 No additional program is needed on phones. A mobile system home-screen widget is not included.
 
@@ -67,4 +81,4 @@ Existing Starwish Note users can update the plugin without uninstalling or delet
 
 **Version: V1.0.0**
 
-For the step-by-step Windows CLI and synchronization guide, see the [Chinese README](README.md#windows-桌面布局与同步教程).
+For Windows CLI troubleshooting and installation screenshots, see the [Chinese sync guide](README.md#桌面同步教程). Development: [DEVELOPMENT.md](DEVELOPMENT.md).

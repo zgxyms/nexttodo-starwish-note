@@ -77,6 +77,8 @@
 
 手机端使用以上步骤即可，不安装 Windows 助手，也不提供手机系统桌面小组件。
 
+<a id="桌面同步教程"></a>
+
 ## Windows 桌面布局与同步教程
 
 ### 1. 安装 Windows 桌面助手
@@ -127,7 +129,7 @@ nexttodo login --url "<服务器地址>" --code "<接入码>" --name "Starwish N
 1. 保持 NextTodo 正常运行，登录目标账号，确认星愿便签已启用且应用未锁定。
 2. 在 Windows 星愿便签管理器中点击「连接设置」。
 3. 「官方 NextTodo CLI 路径」填写实际 nexttodo.exe 路径，也可通过「选择 nexttodo.exe」定位。
-4. 「插件 ID」填写实际安装的星愿便签 ID。**从 plugin.zip 文件安装时默认是 file/starwish-note**。如不是文件安装，先用 nexttodo plugins 查询实际 ID。
+4. 「插件 ID」填写实际安装的星愿便签 ID。**从社区插件库安装时使用 zgxyms/nexttodo-starwish-note；从 plugin.zip 文件安装时使用 file/starwish-note。** 可用 nexttodo plugins 查询实际 ID。
 5. 点击「保存并连接」。首次连接会提示绑定当前 CLI 授权的账号；确认正确账号后同意。
 6. 点击「立即同步」，确认管理器底部提示「同步完成」，本机待同步条数降为 0。
 
@@ -138,39 +140,30 @@ nexttodo login --url "<服务器地址>" --code "<接入码>" --name "Starwish N
 ### 5. 同步失败时如何排查
 
 - **CLI 请求失败 / 退出码 1**：确认官方 CLI 路径和版本正确、已完成读写授权，并且 NextTodo 已运行、未锁定且插件已启用。
-- **插件 ID 不匹配**：从文件安装使用 file/starwish-note；其他安装方式以 nexttodo plugins 显示的实际 ID 为准。
+- **插件 ID 不匹配**：从社区安装使用 zgxyms/nexttodo-starwish-note，从文件安装使用 file/starwish-note；以 nexttodo plugins 显示的实际 ID 为准。
 - **参数 schema 不匹配**：插件与 Windows 助手需要使用兼容版本。退出旧助手，再用当前插件内的安装向导覆盖升级，保留原数据。
 - **首次连接或账号发生变化**：必须确认 CLI 对应正确的 NextTodo 账号；助手会阻止账号不一致的同步，以免混合数据。
 - **仍无法同步**：可在 PowerShell 运行以下只读诊断命令，检查插件动作是否可正常调用。命令输出可能包含你的便签数据，请勿公开完整输出。
 
 ```powershell
-nexttodo --json plugin-run file/starwish-note notes_pull '{}'
+nexttodo --json plugin-run zgxyms/nexttodo-starwish-note notes_pull '{}'
+# 文件安装时，将上面的插件 ID 替换为 file/starwish-note
 ```
 
 同步暂停时，本地未同步修改仍保留。无需卸载插件或删除本地数据库来排查。
 
 ## 更新与数据安全
 
-从兼容版本直接更新 plugin.zip 即可，V1.0.0 保留既有插件 ID 与同步数据格式。若使用旧版 Windows 助手，请先从系统托盘退出，再运行内置安装向导选择原安装目录更新。
+V1.0.0 继续支持原文件安装 ID，并新增社区安装 ID 的 Windows 同步兼容。使用社区版本时，请退出旧版 Windows 助手，并运行内置安装向导更新助手。
+
+**迁移提醒：** 文件版和社区版是不同插件的数据空间，不会自动合并。要迁移请先在文件版导出 JSON 备份，在社区版合并导入，确认完成后再处理旧版。已绑定旧插件 ID 的 Windows 助手会拒绝自动跨数据空间同步；如需继续使用原文件版，可以保持其 ID 和原数据不变。
 
 - NextTodo 内容、标签、通用外观等使用现有的跨设备同步机制。
 - Windows 本地数据保存在当前用户的本地应用数据目录下的 StarwishNote 文件夹。
 - Windows 助手调用已授权的官方 CLI，不读取或管理 NextTodo 的 API 令牌。
 - 建议升级前通过插件的「管理」菜单导出 JSON 备份。
 
-## 源码与构建
-
-插件面向 NextTodo API 1.9，Windows 助手使用 C# / WPF（Windows x64）。构建环境需要 Windows .NET Framework、Python 3 和 Node.js。
-
-在仓库根目录打开 PowerShell：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File desktop/build.ps1
-python build_plugin.py
-powershell -ExecutionPolicy Bypass -File tests/run.ps1
-```
-
-构建得到 dist/plugin.zip，Windows 安装程序已嵌入其中。自动测试使用隔离的模拟数据，不依赖个人账号或现有便签数据库。
+源码构建说明见 [DEVELOPMENT.md](DEVELOPMENT.md)。
 
 ## 反馈
 

@@ -14,7 +14,17 @@ with zipfile.ZipFile(dist / 'plugin.zip') as z:
     assert '额外安装 EXE 桌面助手' in zh.splitlines()[2]
     assert 'additional EXE desktop companion' in en.splitlines()[2]
     assert 'V1.0.0' in zh and 'V1.0.0' in en
-    assert manifest['description']['zh'].startswith('Windows 桌面便签需安装内置 EXE')
+    assert manifest['description']['zh'].startswith('Windows桌面便签需安装内置EXE')
+    assert len(manifest['description']['zh']) <= 40 and len(manifest['description']['en']) <= 120
+    assert 1 <= len(manifest['screenshots']) <= 5
+    for shot in manifest['screenshots']:
+        data = z.read(shot)
+        assert data[:4] == b'RIFF' and data[8:12] == b'WEBP' and len(data) <= 1024 * 1024
+    allowed_zh = {'怎么用','设置','权限','常见问题'}
+    allowed_en = {'How to use','Settings','Permissions','FAQ'}
+    for doc, allowed, required in [(zh,allowed_zh,{'怎么用','权限'}),(en,allowed_en,{'How to use','Permissions'})]:
+        headings = {h.strip() for h in re.findall(r'^## (.+)$',doc,re.M)}
+        assert required <= headings <= allowed
     html = z.read('main.html').decode('utf8')
     assert '#202D59' in html and '#3F2D65' in html and 'StarwishNoteSetup.exe' in html
     assert 'starwish-grid' in html and 'starwish-block:' in html and '归档便签' in html

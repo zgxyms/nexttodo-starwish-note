@@ -1,0 +1,53 @@
+name: Publish plugin release
+on:
+  push:
+    tags:
+      - 'v*'
+    branches:
+      - main
+    paths:
+      - plugin.zip
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify version and resolve release tag
+        id: version
+        run: |
+          python3 - <<'PY'
+          import json, os, zipfile
+          with zipfile.ZipFile("plugin.zip") as z:
+              assert z.testzip() is None
+              tag = "v" + json.loads(z.read("plugin.json"))["version"]
+          if os.environ["GITHUB_REF_TYPE"] == "tag":
+              assert tag == os.environ["GITHUB_REF_NAME"]
+          # Bootstrap the initial community release from main only.
+          enabled = os.environ["GITHUB_REF_TYPE"] == "tag" or tag == "v1.0.0"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print(f"tag={tag}", file=f)
+              print(f"enabled={str(enabled).lower()}", file=f)
+          PY
+      - name: NextTodo community strict check
+        if: steps.version.outputs.enabled == 'true'
+        run: npx --yes --package @nexttodo/plugin@1.8.0 nexttodo-plugin check --strict plugin.zip
+      - name: Publish GitHub Release with plugin.zip
+        if: steps.version.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; leaving it unchanged."
+            exit 0
+          fi
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            gh release create "$TAG" plugin.zip --verify-tag --title "Starwish Note $TAG" --notes "星愿便签正式版，Windows 桌面便签需安装内置 EXE 助手。详见 README 中的安装与同步教程。"
+          else
+            gh release create "$TAG" plugin.zip --target "$GITHUB_SHA" --title "Starwish Note $TAG" --notes "星愿便签正式版，Windows 桌面便签需安装内置 EXE 助手。详见 README 中的安装与同步教程。"
+          fi
