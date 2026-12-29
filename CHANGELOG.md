@@ -1,12 +1,12 @@
 # 星愿便签 · Starwish Note
 
-独立的 NextTodo 插件，文件安装 ID：`file/starwish-note`。当前版本 1.0.0，自 0.1.0 起独立发布，不继承或迁移原桌面便签数据。
+独立的 NextTodo 插件，文件安装 ID：`file/starwish-note`。当前版本 1.0.1，自 0.1.0 起独立发布，不继承或迁移原桌面便签数据。
 
 默认星夜蓝背景、浅星光文字、蓝紫色便签图标；内置深空紫、星云青、玫瑰星云、月岩灰、暮星紫等预设。背景颜色、透明度、模糊、字体、边框和样式模板仍可自定义，通用外观跨端同步。
 
 - NextTodo 插件与 Windows 桌面助手均可完整编辑文字、清单和内嵌图片；支持归档与提醒。
 - Windows 可独立管理多张桌面便签、右键设置、贴边吸附及收纳。手机仅不提供桌面窗口。
-- 安装：导入 `dist/plugin.zip`，在插件中保存并运行 `StarwishNoteSetup.exe`，选择安装目录。默认安装在 `%LOCALAPPDATA%\Programs\StarwishNote`。
+- 安装：导入 `dist/plugin.zip`，从 GitHub Release 单独下载并运行 `StarwishNoteSetup.exe`，选择安装目录。默认安装在 `%LOCALAPPDATA%\Programs\StarwishNote`。
 - 同步：使用已授权的官方 NextTodo CLI，助手默认连接 `file/starwish-note`，本地数据库为 `%LOCALAPPDATA%\StarwishNote\notes.db`。新插件远端隐藏目录独立于旧插件。
 - 旧桌面便签保留，无需卸载；两个插件可同时存在，各自占用一个插件名额。
 
@@ -58,3 +58,10 @@
 - 为正式社区发布补齐商店截图和中英文规范说明。最低接口版本调整为 1.8（现有代码未使用 1.9 新接口）。
 - Windows 助手支持社区安装 ID zgxyms/nexttodo-starwish-note 以及原文件安装 ID file/starwish-note；两个数据空间保持独立。
 - 官方严格检查已通过。
+
+## 1.0.1
+
+- 安全发布调整：插件包不再包含或 Base64 嵌入 Windows 安装程序，Windows 下载按钮仅通过 NextTodo 官方 openUrl 打开最新 Release。
+- GitHub Actions 在 Windows 上从标签源码构建插件包及安装程序，两个文件作为独立 Release 附件发布，不再提交 plugin.zip 到源码仓库。
+- 中英文说明明确 CLI 读写授权可以读写整个待办；当前助手只调用星愿便签动作。
+- 插件 ID、数据格式、同步协议、已有便签和权限不变。兼容的已安装助手可继续使用。

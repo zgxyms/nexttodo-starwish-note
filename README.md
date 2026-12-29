@@ -1,12 +1,12 @@
 # 星愿便签 · Starwish Note
 
-**Windows 桌面布局需要额外安装 EXE 桌面助手。安装向导已随 plugin.zip 提供，无需单独寻找或下载。仅在 NextTodo 内使用便签不需要安装 EXE。**
+**Windows 桌面布局需要额外安装 EXE 桌面助手。Windows 助手与插件包分离，请从 [GitHub Release](https://github.com/zgxyms/nexttodo-starwish-note/releases/latest) 单独下载 StarwishNoteSetup.exe；由 GitHub Actions 从公开源码构建。仅在 NextTodo 内使用便签不需要安装 EXE。**
 
 星愿便签是为 [NextTodo](https://github.com/JunieXD/NextTodo) 制作的跨设备便签插件，支持独立 Windows 桌面便签、混合编辑、个性化外观、标签、归档与回收站。
 
-**当前正式版：V1.0.0**
+**当前正式版：V1.0.1**
 
-[下载 plugin.zip](https://github.com/zgxyms/nexttodo-starwish-note/raw/refs/heads/main/plugin.zip) · [English](README.en.md) · [更新记录](CHANGELOG.md)
+[下载 plugin.zip](https://github.com/zgxyms/nexttodo-starwish-note/releases/latest/download/plugin.zip) · [English](README.en.md) · [更新记录](CHANGELOG.md)
 
 ## 效果展示
 
@@ -71,7 +71,7 @@
 
 ## 安装插件
 
-1. 从本仓库下载 [plugin.zip](https://github.com/zgxyms/nexttodo-starwish-note/raw/refs/heads/main/plugin.zip)，**无需解压**。
+1. 从本仓库下载 [plugin.zip](https://github.com/zgxyms/nexttodo-starwish-note/releases/latest/download/plugin.zip)，**无需解压**。
 2. 在 NextTodo 的插件管理中选择从文件安装，选中下载的 plugin.zip。
 3. 启用星愿便签，打开插件页面即可使用。
 
@@ -83,13 +83,7 @@
 
 ### 1. 安装 Windows 桌面助手
 
-在插件首页右上角点击「启用 Windows」，再点击「保存 Windows 安装向导」。
-
-![启用 Windows 和保存安装向导](assets/screenshots/enable-windows.webp)
-
-选择保存位置，保存文件 StarwishNoteSetup.exe。
-
-![保存内置 EXE 安装向导](assets/screenshots/save-installer.webp)
+在插件首页右上角点击「启用 Windows」，再点击「下载 Windows 助手」。NextTodo 会请你确认打开外部链接。也可以直接访问 [最新 Release](https://github.com/zgxyms/nexttodo-starwish-note/releases/latest)，在 Assets 中下载 StarwishNoteSetup.exe。plugin.zip 不包含 EXE。
 
 双击运行该安装向导，选择安装目录及是否开机自启。安装完成后打开星愿便签管理器。桌面便签可先在本地使用；如果要与 NextTodo 双向同步，继续完成下面的设置。
 
@@ -107,6 +101,8 @@ nexttodo --version
 第二条命令显示实际 CLI 完整路径，稍后填写到管理器的连接设置。若找不到命令，可在 NextTodo 安装目录的 bin 文件夹中检查 nexttodo.exe，并在连接设置中手动选择。CLI 应与 NextTodo 客户端或所连接的服务端版本匹配。
 
 ### 3. 授权 CLI（读写权限）
+
+**权限提示：CLI 读写授权能读写你在 NextTodo 中的整个待办数据，而不只是星愿便签。Windows 助手独立于插件沙箱运行；当前助手只使用此授权调用星愿便签自身的动作，不调用其他待办读写命令。只有需要桌面同步且信任该助手时才授权。**
 
 在 NextTodo 中进入「设置 → Agent 接入」，选择**读写权限**，生成并复制接入指令。使用你自己的服务器地址和接入码，按官方指令完成终端登录。接入码具有时效及一次性限制，请勿公开。
 
@@ -141,7 +137,7 @@ nexttodo login --url "<服务器地址>" --code "<接入码>" --name "Starwish N
 
 - **CLI 请求失败 / 退出码 1**：确认官方 CLI 路径和版本正确、已完成读写授权，并且 NextTodo 已运行、未锁定且插件已启用。
 - **插件 ID 不匹配**：从社区安装使用 zgxyms/nexttodo-starwish-note，从文件安装使用 file/starwish-note；以 nexttodo plugins 显示的实际 ID 为准。
-- **参数 schema 不匹配**：插件与 Windows 助手需要使用兼容版本。退出旧助手，再用当前插件内的安装向导覆盖升级，保留原数据。
+- **参数 schema 不匹配**：插件与 Windows 助手需要使用兼容版本。退出旧助手，再从最新 Release 下载安装向导覆盖升级，保留原数据。
 - **首次连接或账号发生变化**：必须确认 CLI 对应正确的 NextTodo 账号；助手会阻止账号不一致的同步，以免混合数据。
 - **仍无法同步**：可在 PowerShell 运行以下只读诊断命令，检查插件动作是否可正常调用。命令输出可能包含你的便签数据，请勿公开完整输出。
 
@@ -154,13 +150,13 @@ nexttodo --json plugin-run zgxyms/nexttodo-starwish-note notes_pull '{}'
 
 ## 更新与数据安全
 
-V1.0.0 继续支持原文件安装 ID，并新增社区安装 ID 的 Windows 同步兼容。使用社区版本时，请退出旧版 Windows 助手，并运行内置安装向导更新助手。
+V1.0.1 将 Windows 助手与插件包分开发布，保留原插件 ID、便签数据格式与同步协议。已安装的兼容 Windows 助手无需重新安装；需要安装或更新助手时，从最新 Release 下载 StarwishNoteSetup.exe。社区版插件按 NextTodo 的更新机制更新。
 
 **迁移提醒：** 文件版和社区版是不同插件的数据空间，不会自动合并。要迁移请先在文件版导出 JSON 备份，在社区版合并导入，确认完成后再处理旧版。已绑定旧插件 ID 的 Windows 助手会拒绝自动跨数据空间同步；如需继续使用原文件版，可以保持其 ID 和原数据不变。
 
 - NextTodo 内容、标签、通用外观等使用现有的跨设备同步机制。
 - Windows 本地数据保存在当前用户的本地应用数据目录下的 StarwishNote 文件夹。
-- Windows 助手调用已授权的官方 CLI，不读取或管理 NextTodo 的 API 令牌。
+- Windows 助手通过已授权的官方 CLI 仅调用星愿便签的动作，不读取或管理 NextTodo 的 API 令牌。CLI 读写授权的实际范围是整个待办数据。
 - 建议升级前通过插件的「管理」菜单导出 JSON 备份。
 
 源码构建说明见 [DEVELOPMENT.md](DEVELOPMENT.md)。

@@ -75,4 +75,4 @@ for key, invalid in (("archived", "true"), ("pinned", 1), ("sort_order", "first"
     bad = copy.deepcopy(payload)
     bad["note"][key] = invalid
     rejected(bad, schema)
-print("PASS: actual C# V5 CLI request matches shipped note_put schema; confirmed 0.2.1 rejects it, 1.0.0 accepts; legacy payloads accepted, incorrect/local-only fields rejected.")
+print("PASS: actual C# V5 CLI request matches shipped note_put schema; confirmed 0.2.1 rejects it, current version accepts; legacy payloads accepted, incorrect/local-only fields rejected.")

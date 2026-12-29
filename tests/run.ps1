@@ -19,7 +19,7 @@ if ($LASTEXITCODE -ne 0) { throw 'V5 data tests failed.' }
 & node (Join-Path $PSScriptRoot 'editor-ui-v5.test.cjs')
 if ($LASTEXITCODE -ne 0) { throw 'V5 UI tests failed.' }
 & node (Join-Path $PSScriptRoot 'installer.test.cjs')
-if ($LASTEXITCODE -ne 0) { throw 'Installer export test failed.' }
+if ($LASTEXITCODE -ne 0) { throw 'Installer link test failed.' }
 & python (Join-Path $PSScriptRoot 'verify_bundle.py')
 if ($LASTEXITCODE -ne 0) { throw 'Package integrity check failed.' }
 # Serialize the exact synthetic request used by the production CLI, then validate the packaged manifest.

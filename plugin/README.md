@@ -1,6 +1,6 @@
 # 星愿便签 · Starwish Note
 
-**特别说明：Windows 桌面便签功能需要额外安装 EXE 桌面助手。安装向导已内置于插件安装包中，无需另外下载。在 NextTodo 内正常使用便签功能则无需安装桌面助手。**
+**特别说明：Windows 桌面便签功能需要额外安装 EXE 桌面助手。安装向导由 GitHub Actions 从公开源码构建，请在 [最新 GitHub Release](https://github.com/zgxyms/nexttodo-starwish-note/releases/latest) 单独下载 StarwishNoteSetup.exe，插件包不含 EXE。在 NextTodo 内正常使用便签功能则无需安装桌面助手。**
 
 星愿便签是一款支持跨设备同步、自由外观定制和 Windows 桌面独立显示的便签插件，采用星空主题设计，适用于日常记录、待办清单、学习计划和灵感收集。
 
@@ -58,8 +58,8 @@
 ### Windows 桌面助手安装方法
 
 1. 在 NextTodo 中安装并启用星愿便签。
-2. 点击插件顶部的「启用 Windows」。
-3. 保存并运行内置安装向导 StarwishNoteSetup.exe。
+2. 点击插件顶部的「启用 Windows」，再点击「下载 Windows 助手」。NextTodo 会先请你确认打开外部链接。
+3. 在 [最新 GitHub Release](https://github.com/zgxyms/nexttodo-starwish-note/releases/latest) 的 Assets 下载并运行 StarwishNoteSetup.exe。
 4. 自定义安装位置及开机启动选项。
 5. 在 NextTodo 设置中安装官方命令行（CLI），进入 Agent 接入并选择读写权限，按官方接入指令完成授权。
 6. 打开 Windows 便签管理器的「连接设置」，填写实际 nexttodo.exe 路径和对应插件 ID。社区插件安装使用 zgxyms/nexttodo-starwish-note；从文件安装使用 file/starwish-note。保持 NextTodo 运行，点击「保存并连接」，首次确认账号绑定后即可同步。
@@ -69,7 +69,7 @@
 ## 权限
 
 - 通知（notify）：用于在支持通知的设备上发送便签提醒。插件自身只管理其独立便签数据。
-- Windows 桌面助手通过已授权的 NextTodo 官方 CLI 同步，不需要在助手中输入 API 令牌。
+- Windows 桌面助手独立于插件沙箱运行，通过已授权的 NextTodo 官方 CLI 同步。**CLI 读写授权可以读写整个待办数据，而不仅是便签。** 当前助手仅使用授权调用星愿便签自身的动作，不读取或管理 API 令牌；只有需要桌面同步且信任助手时才授权。
 
 ## 常见问题
 
@@ -79,6 +79,6 @@
 
 手机端无需安装额外程序，但不提供手机系统桌面小组件。
 
-同一安装 ID 的已有用户可以直接更新，无需卸载或删除数据。使用社区版同步时，旧 Windows 助手需要通过内置安装向导更新。
+同一安装 ID 的已有用户可以直接更新，无需卸载或删除数据。已安装兼容助手的用户不用重装；如需更新 Windows 助手，从最新 Release 单独下载安装向导。
 
-**当前版本：V1.0.0**
+**当前版本：V1.0.1**

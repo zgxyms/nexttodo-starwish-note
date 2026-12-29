@@ -21,6 +21,6 @@ function host(){
   h.data.folders.push({id:'foreign',plugin:{id:'other/plugin',access:'hidden'},name:'StickyNotes 数据'});h.data.tasks.push({id:'foreign',folder_id:'foreign',description:JSON.stringify(newNote('Foreign'))});assert.equal((await db.pull()).notes.length,1);
   for(let i=0;i<32;i++)assert.equal((await db.put(newNote('页'+i,'长'.repeat(6500)),null)).status,'ok');
   let cursor='',count=0,pages=0;do{const p=await db.pull(cursor);assert.equal(p.user,'test-user');assert(Buffer.byteLength(JSON.stringify(p))<100000);count+=p.notes.length;cursor=p.next;pages++;assert(pages<60);}while(cursor);assert.equal(count,33);
-  assert.throws(()=>normalize({...n,body:'a'.repeat(10001)}));assert.equal(manifest.api,'1.9');assert(manifest.agent.actions.every(a=>a.params.type==='object'));
+  assert.throws(()=>normalize({...n,body:'a'.repeat(10001)}));assert.equal(manifest.api,'1.8');assert(manifest.agent.actions.every(a=>a.params.type==='object'));
   console.log('PASS: create, idempotent retry, update, conflict, delete marker, private scope, pagination, validation');
 })().catch(e=>{console.error(e);process.exitCode=1;});

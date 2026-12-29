@@ -5,7 +5,8 @@ dist = Path(__file__).resolve().parents[1] / 'dist'
 with zipfile.ZipFile(dist / 'plugin.zip') as z:
     assert z.testzip() is None
     manifest = json.loads(z.read('plugin.json'))
-    assert manifest['version'] == '1.0.0'
+    source_manifest = json.loads((dist.parent / 'plugin' / 'plugin.json').read_text(encoding='utf-8'))
+    assert manifest['version'] == source_manifest['version']
     assert manifest['name']['en'] == 'Starwish Note' and manifest['name']['zh'] == '\u661f\u613f\u4fbf\u7b7e'
     assert re.sub(r' +','-',manifest['name']['en'].strip().lower()) == 'starwish-note'
     assert 'fill-rule="evenodd"' in z.read('icon.svg').decode('utf8')
@@ -13,8 +14,9 @@ with zipfile.ZipFile(dist / 'plugin.zip') as z:
     en = z.read('README.en.md').decode('utf8')
     assert '额外安装 EXE 桌面助手' in zh.splitlines()[2]
     assert 'additional EXE desktop companion' in en.splitlines()[2]
-    assert 'V1.0.0' in zh and 'V1.0.0' in en
-    assert manifest['description']['zh'].startswith('Windows桌面便签需安装内置EXE')
+    assert f"V{manifest['version']}" in zh and f"V{manifest['version']}" in en
+    assert manifest['description'] == source_manifest['description']
+    assert manifest['permissions'] == ['notify'], 'Download link does not require internet or extra permissions'
     assert len(manifest['description']['zh']) <= 40 and len(manifest['description']['en']) <= 120
     assert 1 <= len(manifest['screenshots']) <= 5
     for shot in manifest['screenshots']:
@@ -40,9 +42,21 @@ with zipfile.ZipFile(dist / 'plugin.zip') as z:
     assert re.search(r'<div class="search-row"><input id="search".*?<button id="new"',html,re.S)
     assert 'id="note-tag-create"' in html and "['__new__','＋ 新建标签']" in html
     assert 'current.tag_id=t.id;changed();closeNoteTagForm()' in html
-    match = re.search(r'const SETUP_BASE64 = "([A-Za-z0-9+/=]+)";', html)
-    assert match, 'Installer missing from packaged page'
-    assert base64.b64decode(match.group(1), validate=True) == (dist / 'StarwishNoteSetup.exe').read_bytes()
+    assert 'https://github.com/zgxyms/nexttodo-starwish-note/releases/latest' in html
+    assert 'button.onclick=()=>nt.ui.openUrl(RELEASE_URL)' in html
+    assert '下载 Windows 助手' in html
+    assert 'https://github.com/zgxyms/nexttodo-starwish-note/releases/latest' in zh and 'https://github.com/zgxyms/nexttodo-starwish-note/releases/latest' in en
+    assert '整个待办' in zh and 'entire to-do data' in en
+    expected = {'plugin.json','icon.svg','README.md','README.en.md','main.html','background.html',*manifest['screenshots']}
+    assert set(z.namelist()) == expected, 'Unexpected plugin package entry'
+    for name in z.namelist():
+        data = z.read(name)
+        assert not data.startswith(b'MZ'), f'Executable in {name}'
+        assert b'SETUP_BASE64' not in data and b'INSTALLER_PAYLOAD' not in data
+        # PE payloads encoded in a script must also be rejected (not just .exe entries).
+        if name.endswith(('.html','.json','.svg','.md','.js')):
+            for candidate in re.finditer(rb'(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{128,}={0,2}', data):
+                assert not base64.b64decode(candidate.group()[:4]).startswith(b'MZ'), f'Embedded PE in {name}'
     assert sum(f.file_size for f in z.infolist()) < 20_000_000
     assert 'SETUP_BASE64' not in z.read('background.html').decode('utf8')
-print('PASS: ZIP integrity, exact embedded installer, manifest, size limit')
+print('PASS: ZIP integrity, no executable or embedded PE payload, Release link, unchanged permissions, manifest, size limit')
